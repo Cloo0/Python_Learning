@@ -25,21 +25,51 @@ DOMAIN = "entreprise.com"
 
 
 def clean(text):
-    """Transforme un nom ou un prénom en morceau d'adresse email."""
-    # TODO 1 : enlever les espaces au début et à la fin
-
-    # TODO 2 : mettre en minuscules
-
-    # TODO 3 : enlever les accents (voir unicodedata.normalize)
-
-    # TODO 4 : enlever les espaces et les apostrophes restants
-
+    text = text.replace(" ", "").lower()
+    text = text.replace("'", "")
+    text = unicodedata.normalize("NFD", text)
+    text = text.encode("ascii", "ignore").decode()
     return text
 
 
+def create_username(first_name, last_name):
+    first_name = clean(first_name)
+    last_name = clean(last_name)
+    username = f"{first_name}.{last_name}"
+    return username
+
+
+def create_csv(source, destination):
+    with open(source, newline='', encoding="utf-8") as f_in:
+        reader = csv.DictReader(f_in)
+        with open(destination, 'w', newline='', encoding="utf-8") as f_out:
+            writer = csv.DictWriter(
+                f_out,
+                fieldnames=["prenom", "nom", "service", "email"],
+            )
+            writer.writeheader()
+            taken_usernames = set()
+            created = 0
+            for row in reader:
+                username = create_username(row["prenom"], row["nom"])
+                base_username = username
+                index = 2
+                while username in taken_usernames:
+                    username = f"{base_username}{index}"
+                    index += 1
+                taken_usernames.add(username)
+                row["email"] = f"{username}@{DOMAIN}"
+                writer.writerow(row)
+                created += 1
+    print(f"{created} emails créés avec succès.")
+    return destination
+
+
+create_csv(input_file, output_file)
+
 # TODO 5 : ouvrir salaries.csv et lire chaque ligne avec csv.DictReader
 
-    # TODO 6 : construire l'email avec clean() sur le prénom et le nom
+# TODO 6 : construire l'email avec clean() sur le prénom et le nom
 
 # TODO 7 : écrire toutes les lignes (avec la colonne email) dans
 #          salaries_avec_emails.csv avec csv.DictWriter
