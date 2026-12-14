@@ -66,12 +66,3 @@ def create_csv(source, destination):
 
 
 create_csv(input_file, output_file)
-
-# TODO 5 : ouvrir salaries.csv et lire chaque ligne avec csv.DictReader
-
-# TODO 6 : construire l'email avec clean() sur le prénom et le nom
-
-# TODO 7 : écrire toutes les lignes (avec la colonne email) dans
-#          salaries_avec_emails.csv avec csv.DictWriter
-
-# TODO 8 : afficher le nombre d'emails générés
